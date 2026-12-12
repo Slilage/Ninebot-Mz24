@@ -229,11 +229,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private FrameLayout pageHost;
     private ScrollView vehiclePage;
     private ScrollView firmwarePage;
-    private ScrollView settingsPage;
     private TextView pageTitle;
     private LinearLayout vehicleNav;
     private LinearLayout firmwareNav;
-    private LinearLayout settingsNav;
     private int currentPage;
     private boolean pageAnimating;
     private Button disStockButton;
@@ -327,18 +325,13 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         pageHost = new FrameLayout(this);
         vehiclePage = page();
         firmwarePage = page();
-        settingsPage = page();
         LinearLayout home = (LinearLayout) vehiclePage.getChildAt(0);
         LinearLayout firmware = (LinearLayout) firmwarePage.getChildAt(0);
-        LinearLayout settings = (LinearLayout) settingsPage.getChildAt(0);
         buildVehiclePage(home);
         buildFirmwarePage(firmware);
-        buildSettingsPage(settings);
         pageHost.addView(vehiclePage, new FrameLayout.LayoutParams(-1, -1));
         pageHost.addView(firmwarePage, new FrameLayout.LayoutParams(-1, -1));
-        pageHost.addView(settingsPage, new FrameLayout.LayoutParams(-1, -1));
         firmwarePage.setVisibility(View.GONE);
-        settingsPage.setVisibility(View.GONE);
         shell.addView(pageHost, new LinearLayout.LayoutParams(-1, 0, 1));
         shell.addView(buildStatusPanel());
         shell.addView(createBottomNavigation());
@@ -669,38 +662,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private View pageView(int page) {
-        return page == 0 ? vehiclePage : page == 1 ? firmwarePage : settingsPage;
+        return page == 0 ? vehiclePage : firmwarePage;
     }
 
-    private void buildSettingsPage(LinearLayout root) {
-        root.addView(createSectionLabel("开源"));
-        LinearLayout card = AppUi.card(this);
-        LinearLayout item = row();
-        item.setPadding(dp(18), dp(16), dp(18), dp(16));
-        LinearLayout texts = AppUi.column(this);
-        TextView title = AppUi.text(this, "GitHub", 16, AppUi.TEXT);
-        title.setTypeface(null, Typeface.BOLD);
-        texts.addView(title);
-        TextView sub = AppUi.text(this, "Slilage/Ninebot-Mz24 · github.com/Slilage/Ninebot-Mz24", 13, AppUi.MUTED);
-        sub.setPadding(0, dp(4), 0, 0);
-        texts.addView(sub);
-        item.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
-        item.addView(new UiIconView(this, "chevron", AppUi.MUTED), new LinearLayout.LayoutParams(dp(22), dp(22)));
-        item.setContentDescription("打开 GitHub：Slilage/Ninebot-Mz24");
-        AppMotion.pressFeedback(item);
-        item.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Slilage/Ninebot-Mz24")));
-            } catch (Exception ignored) {
-            }
-        });
-        card.addView(item);
-        root.addView(card, new LinearLayout.LayoutParams(-1, -2));
-        TextView version = AppUi.text(this, "Ninebot " + BuildConfig.VERSION_NAME, 12, AppUi.MUTED);
-        version.setGravity(Gravity.CENTER);
-        version.setPadding(0, dp(28), 0, 0);
-        root.addView(version);
-    }
 
     private LinearLayout createBottomNavigation() {
         LinearLayout nav = row();
@@ -708,13 +672,10 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         nav.setBackgroundColor(AppUi.BG);
         vehicleNav = navItem("vehicle", "车辆");
         firmwareNav = navItem("firmware", "固件");
-        settingsNav = navItem("settings", "设置");
         nav.addView(vehicleNav, new LinearLayout.LayoutParams(0, dp(60), 1));
         nav.addView(firmwareNav, new LinearLayout.LayoutParams(0, dp(60), 1));
-        nav.addView(settingsNav, new LinearLayout.LayoutParams(0, dp(60), 1));
         vehicleNav.setOnClickListener(v -> switchPage(0));
         firmwareNav.setOnClickListener(v -> switchPage(1));
-        settingsNav.setOnClickListener(v -> switchPage(2));
         refreshNavigation();
         return nav;
     }
@@ -736,7 +697,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     private void refreshNavigation() {
-        LinearLayout[] items = {vehicleNav, firmwareNav, settingsNav};
+        LinearLayout[] items = {vehicleNav, firmwareNav};
         for (int i=0; i<items.length; i++) {
             boolean selected = i == currentPage;
             items[i].setBackground(AppUi.shape(this, selected ? AppUi.SURFACE : Color.TRANSPARENT, Color.TRANSPARENT, 18));
@@ -759,7 +720,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         }).start();
         incoming.animate().translationX(0).setDuration(260).start();
         currentPage = page;
-        pageTitle.setText(page == 0 ? "MzMix 2024" : page == 1 ? "固件" : "设置");
+        pageTitle.setText(page == 0 ? "MzMix 2024" : "固件");
         refreshNavigation();
     }
 

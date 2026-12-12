@@ -74,14 +74,6 @@ final class UiIconView extends View {
             case "shield":
                 path(canvas, 12, 2.5f, 20, 6, 19, 14, 16, 18.5f, 12, 21.5f, 8, 18.5f, 5, 14, 4, 6, 12, 2.5f);
                 path(canvas, 8, 12, 11, 15, 16, 9); break;
-            case "settings": case "gear":
-                canvas.drawCircle(12, 12, 3.2f, paint);
-                for (int i = 0; i < 8; i++) {
-                    double a = i * Math.PI / 4;
-                    line(canvas, (float)(12 + 6.2 * Math.cos(a)), (float)(12 + 6.2 * Math.sin(a)),
-                            (float)(12 + 9 * Math.cos(a)), (float)(12 + 9 * Math.sin(a)));
-                }
-                canvas.drawCircle(12, 12, 6.2f, paint); break;
             default: canvas.drawCircle(12, 12, 8, paint);
         }
         canvas.restore();
