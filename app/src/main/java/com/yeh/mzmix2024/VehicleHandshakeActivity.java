@@ -681,16 +681,16 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         TextView title = AppUi.text(this, "GitHub", 16, AppUi.TEXT);
         title.setTypeface(null, Typeface.BOLD);
         texts.addView(title);
-        TextView sub = AppUi.text(this, "Slilage · github.com/Slilage", 13, AppUi.MUTED);
+        TextView sub = AppUi.text(this, "Slilage/Ninebot-Mz24 · github.com/Slilage/Ninebot-Mz24", 13, AppUi.MUTED);
         sub.setPadding(0, dp(4), 0, 0);
         texts.addView(sub);
         item.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
         item.addView(new UiIconView(this, "chevron", AppUi.MUTED), new LinearLayout.LayoutParams(dp(22), dp(22)));
-        item.setContentDescription("打开 GitHub：Slilage");
+        item.setContentDescription("打开 GitHub：Slilage/Ninebot-Mz24");
         AppMotion.pressFeedback(item);
         item.setOnClickListener(v -> {
             try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Slilage")));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Slilage/Ninebot-Mz24")));
             } catch (Exception ignored) {
             }
         });
