@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="contributors">
+        <item>恒归雨</item>
+        <item>荧</item>
+        <item>兵尐</item>
+        <item>bit-tiger-RX</item>
+        <item>LINGSHINs</item>
+        <item>gggssepgf（iceywater）</item>
+        <item>拾贰</item>
+        <item>ErikaAlk</item>
+        <item>Zeus</item>
+    </string-array>
+    <string-array name="contributors_roles">
+        <item>固件测试</item>
+        <item>固件测试</item>
+        <item>固件提供（PROFILE_E）</item>
+        <item>PROFILE_G、PROFILE K 车型适配</item>
+        <item>固件提供（PROFILE_G）</item>
+        <item>蓝牙扫描与认证修复</item>
+        <item>固件提供（PROFILE_A）</item>
+        <item>PROFILE_E TFT v2.5.15 原厂固件</item>
+        <item>PROFILE_D DIS v3.14 displayv4 与 v3.18 原厂固件（第三方上传）</item>
+    </string-array>
+</resources>
