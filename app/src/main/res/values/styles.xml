@@ -6,9 +6,10 @@
         <item name="android:windowBackground">@color/app_background</item>
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:colorAccent">#0E9F8A</item>
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 

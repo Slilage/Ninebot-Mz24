@@ -297,12 +297,12 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         header.setPadding(dp(24), dp(14), dp(24), dp(16));
         LinearLayout heading = AppUi.column(this);
         TextView eyebrow = AppUi.text(this, getString(R.string.brand_name), 15, AppUi.MUTED);
-        eyebrow.setTypeface(null, Typeface.BOLD);
+        eyebrow.setTypeface(AppUi.font(eyebrow.getContext(), 700));
         eyebrow.setSingleLine(true);
         eyebrow.setLetterSpacing(.06f);
         heading.addView(eyebrow);
         pageTitle = AppUi.text(this, "MzMix 2024", 32, AppUi.TEXT);
-        pageTitle.setTypeface(null, Typeface.BOLD);
+        pageTitle.setTypeface(AppUi.font(pageTitle.getContext(), 700));
         pageTitle.setPadding(0, dp(6), 0, 0);
         heading.addView(pageTitle);
         header.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
@@ -364,7 +364,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         LinearLayout names = AppUi.column(this);
         names.setPadding(0, 0, 0, 0);
         deviceNameView = AppUi.text(this, "连接 MzMix 2024", 21, AppUi.TEXT);
-        deviceNameView.setTypeface(null, Typeface.BOLD);
+        deviceNameView.setTypeface(AppUi.font(deviceNameView.getContext(), 700));
         names.addView(deviceNameView);
         deviceMetaView = AppUi.text(this, "蓝牙连接 · 认证 · 刷机", 12, AppUi.MUTED);
         deviceMetaView.setPadding(0, dp(7), 0, 0);
@@ -400,7 +400,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         model.setPadding(dp(18), dp(16), dp(18), dp(16));
         LinearLayout modelRow = row();
         homeModelView = AppUi.text(this, selectedFirmware, 15, AppUi.TEXT);
-        homeModelView.setTypeface(null, Typeface.BOLD);
+        homeModelView.setTypeface(AppUi.font(homeModelView.getContext(), 700));
         modelRow.addView(homeModelView, new LinearLayout.LayoutParams(0, -2, 1));
         modelRow.addView(new UiIconView(this, "chevron-down", AppUi.MUTED), new LinearLayout.LayoutParams(dp(20), dp(20)));
         model.addView(modelRow);
@@ -444,7 +444,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         profileISpeedUnlockCheck.setText("解锁实际速度显示");
         profileISpeedUnlockCheck.setTextColor(AppUi.TEXT);
         profileISpeedUnlockCheck.setTextSize(15);
-        profileISpeedUnlockCheck.setTypeface(null, Typeface.BOLD);
+        profileISpeedUnlockCheck.setTypeface(AppUi.font(profileISpeedUnlockCheck.getContext(), 700));
         profileISpeedUnlockCheck.setButtonTintList(new ColorStateList(
                 new int[][]{
                         new int[]{android.R.attr.state_checked},
@@ -609,7 +609,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         LinearLayout header = row();
         header.setPadding(dp(2), dp(12), dp(2), dp(12));
         TextView name = AppUi.text(this, title, 15, AppUi.TEXT);
-        name.setTypeface(null, Typeface.BOLD);
+        name.setTypeface(AppUi.font(name.getContext(), 700));
         header.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
         UiIconView chevron = new UiIconView(this, "chevron-down", AppUi.MUTED);
         header.addView(chevron, new LinearLayout.LayoutParams(dp(20), dp(20)));
@@ -657,7 +657,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         if (connectionPillView == null) return;
         connectionPillView.setText(authenticated ? "已认证" : connected ? "连接中" : "未连接");
         connectionPillView.setTextColor(authenticated ? AppUi.ACCENT : AppUi.MUTED);
-        connectionPillView.setBackground(AppUi.shape(this, authenticated ? 0xFFE3F4F0 : AppUi.SURFACE_ALT, Color.TRANSPARENT, 18));
+        connectionPillView.setBackground(AppUi.shape(this, authenticated ? 0xFF0B2E29 : AppUi.SURFACE_ALT, Color.TRANSPARENT, 18));
     }
 
     private View pageView(int page) {
@@ -749,7 +749,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     private TextView createSectionLabel(String title) {
         TextView label = AppUi.text(this, title, 14, AppUi.TEXT);
-        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        label.setTypeface(AppUi.font(this, 500));
         android.graphics.drawable.GradientDrawable marker = AppUi.shape(this, AppUi.ACCENT, 0, 2);
         marker.setBounds(0, 0, dp(3), dp(14));
         label.setCompoundDrawables(marker, null, null, null);
@@ -783,7 +783,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         UiIconView icon = new UiIconView(this, "firmware", AppUi.ACCENT);
         row.addView(icon, new LinearLayout.LayoutParams(dp(26), dp(26)));
         firmwareDropdown = AppUi.text(this, selectedFirmware, 16, AppUi.TEXT);
-        firmwareDropdown.setTypeface(null, Typeface.BOLD);
+        firmwareDropdown.setTypeface(AppUi.font(firmwareDropdown.getContext(), 700));
         firmwareDropdown.setPadding(dp(14), 0, 0, 0);
         row.addView(firmwareDropdown, new LinearLayout.LayoutParams(0, -2, 1));
         row.addView(new UiIconView(this, "chevron-down", AppUi.MUTED), new LinearLayout.LayoutParams(dp(20), dp(20)));

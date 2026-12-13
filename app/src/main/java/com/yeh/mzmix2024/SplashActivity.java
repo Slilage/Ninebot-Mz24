@@ -53,7 +53,7 @@ public final class SplashActivity extends Activity {
         LinearLayout identity = AppUi.column(this);
         identity.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView title = AppUi.text(this, getString(R.string.app_name), 28, AppUi.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(AppUi.font(this, 500));
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-2, -2);
         titleParams.topMargin = dp(0);

@@ -60,11 +60,11 @@ final class StartupNoticeDialog extends Dialog {
         root.setPadding(dp(20), dp(22), dp(20), dp(18));
         root.setBackground(AppUi.shape(context, AppUi.SURFACE, 0, 26));
         TextView badge = AppUi.text(context, "寻犬求助 · 请帮忙留意", 12, AppUi.ACCENT);
-        badge.setTypeface(null, Typeface.BOLD);
+        badge.setTypeface(AppUi.font(badge.getContext(), 700));
         root.addView(badge);
         root.addView(AppUi.space(context, 12));
         TextView title = AppUi.text(context, notice.title.isEmpty() ? "洪山区寻犬启事" : notice.title, 23, AppUi.TEXT);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        title.setTypeface(AppUi.font(context, 500));
         title.setLineSpacing(dp(3), 1f);
         root.addView(title, new LinearLayout.LayoutParams(-1, -2));
         root.addView(AppUi.space(context, 16));
@@ -74,7 +74,7 @@ final class StartupNoticeDialog extends Dialog {
         LinearLayout body = AppUi.column(context);
         if (!notice.contact.isEmpty()) {
             TextView contact = AppUi.text(context, "联系：" + notice.contact, 16, AppUi.ACCENT);
-            contact.setTypeface(null, Typeface.BOLD);
+            contact.setTypeface(AppUi.font(contact.getContext(), 700));
             contact.setTextIsSelectable(true);
             body.addView(contact, new LinearLayout.LayoutParams(-1, -2));
             body.addView(AppUi.space(context, 14));

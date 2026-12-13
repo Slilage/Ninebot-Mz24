@@ -54,7 +54,7 @@ final class LightingEditorDialog extends Dialog {
         back.setOnClickListener(v -> { if (!busy) dismiss(); });
         header.addView(back, new LinearLayout.LayoutParams(dp(44), dp(52)));
         TextView title = AppUi.text(context, LightingProtocol.zoneName(zone), 21, AppUi.TEXT);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTypeface(AppUi.font(title.getContext(), 700));
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setPadding(dp(8), 0, 0, 0);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(52), 1));
@@ -85,7 +85,7 @@ final class LightingEditorDialog extends Dialog {
         frequencyHeader.addView(AppUi.text(context, "爆闪频率", 13, AppUi.MUTED),
                 new LinearLayout.LayoutParams(0, dp(40), 1));
         strobeFrequencyValue = AppUi.text(context, "4 Hz", 18, AppUi.TEXT);
-        strobeFrequencyValue.setTypeface(null, Typeface.BOLD);
+        strobeFrequencyValue.setTypeface(AppUi.font(strobeFrequencyValue.getContext(), 700));
         frequencyHeader.addView(strobeFrequencyValue);
         strobeFrequency.addView(frequencyHeader);
         strobeFrequencySlider = new UiSlider(context);

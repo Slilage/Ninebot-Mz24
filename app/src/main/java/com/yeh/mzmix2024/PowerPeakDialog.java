@@ -74,7 +74,7 @@ final class PowerPeakDialog extends Dialog {
         back.setOnClickListener(v -> dismiss());
         header.addView(back, new LinearLayout.LayoutParams(dp(44), dp(52)));
         TextView title = AppUi.text(context, "功率动画", 21, AppUi.TEXT);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTypeface(AppUi.font(title.getContext(), 700));
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setPadding(dp(8), 0, 0, 0);
         header.addView(title, new LinearLayout.LayoutParams(0, dp(52), 1));
@@ -89,7 +89,7 @@ final class PowerPeakDialog extends Dialog {
         live.setBackground(AppUi.shape(context, AppUi.SURFACE, 0, 22));
         live.addView(AppUi.text(context, "当前 / 本次峰值", 12, AppUi.MUTED));
         percent = AppUi.text(context, "—", 44, AppUi.ACCENT);
-        percent.setTypeface(null, Typeface.BOLD);
+        percent.setTypeface(AppUi.font(percent.getContext(), 700));
         percent.setPadding(0, dp(6), 0, dp(5));
         live.addView(percent);
         state = AppUi.text(context, "", 12, AppUi.TEXT);
@@ -116,7 +116,7 @@ final class PowerPeakDialog extends Dialog {
         thresholdRow.setGravity(Gravity.CENTER_VERTICAL);
         thresholdRow.addView(AppUi.text(context, "触发阈值", 13, AppUi.MUTED), new LinearLayout.LayoutParams(0, dp(44), 1));
         threshold = AppUi.text(context, "", 22, AppUi.TEXT);
-        threshold.setTypeface(null, Typeface.BOLD);
+        threshold.setTypeface(AppUi.font(threshold.getContext(), 700));
         thresholdRow.addView(threshold);
         body.addView(thresholdRow);
         LinearLayout sliderRow = new LinearLayout(context);
@@ -161,7 +161,7 @@ final class PowerPeakDialog extends Dialog {
         frequencyHeader.addView(AppUi.text(context, "爆闪频率", 13, AppUi.MUTED),
                 new LinearLayout.LayoutParams(0, dp(40), 1));
         strobeFrequencyValue = AppUi.text(context, editedStrobeHz + " Hz", 18, AppUi.TEXT);
-        strobeFrequencyValue.setTypeface(null, Typeface.BOLD);
+        strobeFrequencyValue.setTypeface(AppUi.font(strobeFrequencyValue.getContext(), 700));
         frequencyHeader.addView(strobeFrequencyValue);
         strobeFrequency.addView(frequencyHeader);
         strobeFrequencySlider = new UiSlider(context);

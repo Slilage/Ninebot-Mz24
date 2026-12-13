@@ -42,7 +42,7 @@ final class LightingColorPanel extends LinearLayout {
         preview = new TextView(context);
         preview.setGravity(Gravity.CENTER);
         preview.setTextSize(12);
-        preview.setTypeface(null, android.graphics.Typeface.BOLD);
+        preview.setTypeface(AppUi.font(preview.getContext(), 700));
         LinearLayout inputRow = new LinearLayout(context);
         inputRow.setGravity(Gravity.CENTER_VERTICAL);
         inputRow.addView(preview, new LayoutParams(dp(52), dp(52)));

@@ -15,17 +15,39 @@ import android.widget.TextView;
 
 /** Shared visual primitives for the application. */
 final class AppUi {
-    static final int BG = 0xFFFFFFFF;
-    static final int SURFACE = 0xFFF7F8FA;
-    static final int SURFACE_ALT = 0xFFEEF1F5;
-    static final int BORDER = 0xFFD9DEE6;
-    static final int TEXT = 0xFF14181F;
-    static final int MUTED = 0xFF66707D;
+    static final int BG = 0xFF000000;
+    static final int SURFACE = 0xFF16181D;
+    static final int SURFACE_ALT = 0xFF22252C;
+    static final int BORDER = 0xFF2E323B;
+    static final int TEXT = 0xFFF2F4F7;
+    static final int MUTED = 0xFF9AA3AF;
     static final int ACCENT = 0xFF0E9F8A;
     static final int INK = 0xFFFFFFFF;
-    static final int ERROR = 0xFFC62828;
+    static final int ERROR = 0xFFFF6B6B;
 
     private AppUi() { }
+
+    private static Typeface regularFont;
+    private static Typeface mediumFont;
+    private static Typeface boldFont;
+
+    static Typeface font(Context context, int weight) {
+        try {
+            if (weight >= 700) {
+                if (boldFont == null) boldFont = context.getResources().getFont(R.font.google_sans_flex_bold);
+                return boldFont;
+            }
+            if (weight >= 500) {
+                if (mediumFont == null) mediumFont = context.getResources().getFont(R.font.google_sans_flex_medium);
+                return mediumFont;
+            }
+            if (regularFont == null) regularFont = context.getResources().getFont(R.font.google_sans_flex_regular);
+            return regularFont;
+        } catch (Exception e) {
+            return Typeface.create("sans-serif", weight >= 700 ? Typeface.BOLD : Typeface.NORMAL);
+        }
+    }
+
 
     static int dp(Context context, float value) {
         return Math.round(context.getResources().getDisplayMetrics().density * value);
@@ -39,6 +61,7 @@ final class AppUi {
         view.setIncludeFontPadding(false);
         view.setGravity(Gravity.CENTER_VERTICAL);
         view.setFontFeatureSettings("kern");
+        view.setTypeface(font(context, 400));
         return view;
     }
 
@@ -81,18 +104,18 @@ final class AppUi {
         Context context = view.getContext();
         view.setGravity(Gravity.CENTER);
         view.setTextSize(14);
-        view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        view.setTypeface(font(context, 500));
         view.setMinHeight(dp(context, 48));
         view.setMinimumHeight(dp(context, 48));
         view.setPadding(dp(context, 16), dp(context, 10), dp(context, 16), dp(context, 10));
         view.setIncludeFontPadding(false);
         view.setTextColor(new ColorStateList(
                 new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{}},
-                new int[]{0xFF626B78, accent ? INK : TEXT}));
+                new int[]{0xFF6B7280, accent ? INK : TEXT}));
         StateListDrawable states = new StateListDrawable();
         states.addState(new int[]{-android.R.attr.state_enabled}, shape(context, SURFACE_ALT, 0, 15));
         states.addState(new int[]{}, shape(context, accent ? ACCENT : SURFACE_ALT, 0, 15));
-        view.setBackground(new RippleDrawable(ColorStateList.valueOf(accent ? 0x30FFFFFF : 0x20000000), states, null));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(accent ? 0x30FFFFFF : 0x30FFFFFF), states, null));
         view.setClickable(true);
         view.setFocusable(true);
         AppMotion.pressFeedback(view);
@@ -109,6 +132,7 @@ final class AppUi {
         input.setIncludeFontPadding(false);
         input.setSelectAllOnFocus(true);
         input.setHighlightColor(0x600E9F8A);
+        input.setTypeface(font(context, 400));
     }
 
     static View divider(Context context) {

@@ -55,7 +55,7 @@ final class PowerDiagnosticDialog extends Dialog {
         back.setOnClickListener(v -> dismiss());
         titleRow.addView(back, new LinearLayout.LayoutParams(dp(44), dp(52)));
         TextView title = text("功率诊断", 21, AppUi.TEXT);
-        title.setTypeface(null, Typeface.BOLD);
+        title.setTypeface(AppUi.font(title.getContext(), 700));
         title.setPadding(dp(8), 0, 0, 0);
         title.setGravity(Gravity.CENTER_VERTICAL);
         titleRow.addView(title, new LinearLayout.LayoutParams(0, dp(52), 1));
@@ -69,7 +69,7 @@ final class PowerDiagnosticDialog extends Dialog {
         live.setBackground(AppUi.shape(context, AppUi.SURFACE, 0, 22));
         live.addView(text("当前 raw", 13, AppUi.MUTED));
         value = text("—", 52, AppUi.ACCENT);
-        value.setTypeface(null, Typeface.BOLD);
+        value.setTypeface(AppUi.font(value.getContext(), 700));
         value.setPadding(0, dp(12), 0, dp(12));
         live.addView(value);
         state = text("尚未开始", 13, AppUi.TEXT);

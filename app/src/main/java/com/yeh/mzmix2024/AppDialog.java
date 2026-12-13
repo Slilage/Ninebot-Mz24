@@ -36,7 +36,7 @@ final class AppDialog extends Dialog {
         root.setPadding(dp(24), dp(12), dp(24), dp(24));
         root.setBackground(AppUi.shape(context, AppUi.SURFACE, 0, 28));
         android.view.View grip = new android.view.View(context);
-        grip.setBackground(AppUi.shape(context, 0xFFC9D1DB, 0, 4));
+        grip.setBackground(AppUi.shape(context, 0xFF3A404B, 0, 4));
         LinearLayout.LayoutParams gripLp = new LinearLayout.LayoutParams(dp(34), dp(4));
         gripLp.gravity = Gravity.CENTER_HORIZONTAL;
         gripLp.bottomMargin = dp(22);
@@ -44,7 +44,7 @@ final class AppDialog extends Dialog {
         LinearLayout content = AppUi.column(context);
         if (builder.title != null) {
             TextView title = AppUi.text(context, builder.title, 22, AppUi.TEXT);
-            title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            title.setTypeface(AppUi.font(context, 500));
             content.addView(title, new LinearLayout.LayoutParams(-1, -2));
             content.addView(AppUi.space(context, 12));
         }
