@@ -1,4 +1,16 @@
-# Ninebot Debug
+# Ninebot-Mz24
+
+> 个人使用项目。基于 [EVWD1337/NinebotDebug](https://github.com/EVWD1337/NinebotDebug) 的源码修改，使用到了 EVWD1337 的源码，特此标注并感谢原作者。本版本只保留 MzMix 2024 车型，界面与功能为个人定制，仅供个人使用。
+
+## 声明
+
+本项目仅供个人使用与学习交流，不用于任何商业用途，也不出售、不收费。
+
+本项目基于 [EVWD1337/NinebotDebug](https://github.com/EVWD1337/NinebotDebug) 的开源源码修改，使用到了 EVWD1337 的源码，遵循原项目 MIT License，特此标注并感谢原作者。
+
+本项目为个人学习性质的修改，与九号公司（Ninebot / 纳恩博）无关，未获得九号公司的授权或认可，不代表九号公司的立场。Ninebot、九号等商标、品牌名称及相关固件的知识产权归九号公司及其各自权利人所有，本项目无意侵犯任何第三方的知识产权。如权利人认为本项目存在侵权问题，请联系作者，作者将及时删除或整改。
+
+使用本项目产生的任何后果由使用者自行承担。
 
 面向 Ninebot 仪表控制器的 Android BLE 工具，包含 Encryption2 认证、DIS/TFT
 IAP 写入、固件回滚和常用诊断功能。
