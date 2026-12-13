@@ -51,8 +51,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private static final int REQUEST_PICK_DIS_FIRMWARE = 2002;
     private static final int REQUEST_PICK_TFT_FIRMWARE = 2003;
     private static final int REQUEST_WIFI_PERMISSION = 2004;
+    private static final int REQUEST_ENABLE_BLUETOOTH = 2005;
     private static final String FIRMWARE_MZMIX_V1 = "MZMIX2024";
-    private static final String FIRMWARE_MZMIX_V2 = "MZMIX2024 · 时间电压";
     private static final String FIRMWARE_PROFILE_A = "PROFILE_A";
     private static final String FIRMWARE_PROFILE_I = "PROFILE I";
     private static final String FIRMWARE_PROFILE_E = "PROFILE_E";
@@ -71,22 +71,6 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             "DIS_WMDLB25FKA0960_v601_speed.bin";
     private static final String DIS_SPEED_SHA256 =
             "896707acff852ba2c8902ad6c9b424690130e72b3b2f5094ea0f0b3939b99973";
-    private static final String DIS_UNLOCK_VOLTAGE_V1_ASSET =
-            "DIS_WMDLB25FKA0960_v601_display_full_v4_time_voltage_v1_blueEncrypt.bin";
-    private static final String DIS_UNLOCK_VOLTAGE_V1_SHA256 =
-            "aa3f4c55aab061a9b5f76fc685369572c4e5a19d352325501c93997c66763260";
-    private static final String DIS_UNLOCK_VOLTAGE_V2_ASSET =
-            "DIS_WMDLB25FKA0960_v601_display_full_v4_time_voltage_v2_index33_blueEncrypt.bin";
-    private static final String DIS_UNLOCK_VOLTAGE_V2_SHA256 =
-            "eefcb3c7a4a13f295e041a79b0ff09ac0cc434e37a0f8db7102446c5ae1c74dc";
-    private static final String DIS_STOCK_VOLTAGE_V1_ASSET =
-            "DIS_WMDLB25FKA0960_v601_time_voltage_v1_blueEncrypt.bin";
-    private static final String DIS_STOCK_VOLTAGE_V1_SHA256 =
-            "406b2d3bc67ca73159d2308975d3db827d80671427859fbf133c3147034d803a";
-    private static final String DIS_STOCK_VOLTAGE_V2_ASSET =
-            "DIS_WMDLB25FKA0960_v601_time_voltage_v2_index33_blueEncrypt.bin";
-    private static final String DIS_STOCK_VOLTAGE_V2_SHA256 =
-            "9374be930b5c176270a3c2e0001a9fbfe8b1ac5095c890a1db170822beaf23e5";
     private static final int DIS_ENCRYPTED_SIZE = 385024;
     private static final String PROFILE_I_ORIGINAL_ASSET =
             "PROFILE_I_original.bin";
@@ -212,6 +196,12 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private Button pairButton;
     private Button pBreathColorButton;
     private Button runningLightButton;
+    private Button displayCapButton;
+    private AppDialog displayCapDialog;
+    private Boolean lastDisplayCap;
+    private long displayCapEpoch;
+    private boolean displayCapCommandInProgress;
+    private boolean displayCapScreenActive;
     private Button powerDiagnosticButton;
     private PowerDiagnosticDialog powerDiagnosticDialog;
     private PowerPeakDialog powerPeakDialog;
@@ -240,9 +230,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private Button tftProfileIEggButton;
     private Button disProfileHRescueButton;
     private TextView thirdPartyNoticeView;
-    private Button disUnlockVoltageButton;
-    private Button disStockVoltageButton;
     private Button tftStockButton;
+    private Button tftPowerPanelV17Button;
+    private long tftMzMixConnectionEpoch;
     private Button selectDisFirmwareButton;
     private Button writeSelectedDisButton;
     private Button selectTftFirmwareButton;
@@ -263,6 +253,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     private TextView customFirmwareInfo;
     private boolean scanning;
     private boolean pendingUnfilteredScan;
+    private boolean pendingBluetoothScanUnfiltered;
     private boolean activeScanUnfiltered;
     private boolean pairingInProgress;
     private boolean otaInProgress;
@@ -387,6 +378,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         pairButton.setOnClickListener(v -> confirmPairing());
         addTwoColumnActions(hero, scanButton, pairButton, 0);
         root.addView(hero, new LinearLayout.LayoutParams(-1, -2));
+
         unfilteredScanButton = createActionButton("全部设备", false);
         unfilteredScanButton.setOnClickListener(v -> startUnfilteredScan());
         disconnectButton = createActionButton("断开连接", false);
@@ -396,9 +388,12 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             client.disconnect();
             updateConnectionUi(false);
         });
-        addTwoColumnActions(root, unfilteredScanButton, disconnectButton, 0);
-        LinearLayout.LayoutParams utilParams = (LinearLayout.LayoutParams) ((View) unfilteredScanButton.getParent()).getLayoutParams();
-        utilParams.topMargin = dp(10);
+        LinearLayout utilityGroup = AppUi.card(this);
+        utilityGroup.setPadding(dp(8), dp(6), dp(8), dp(6));
+        addTwoColumnActions(utilityGroup, unfilteredScanButton, disconnectButton, 0);
+        LinearLayout.LayoutParams utilityParams = new LinearLayout.LayoutParams(-1, -2);
+        utilityParams.topMargin = dp(10);
+        root.addView(utilityGroup, utilityParams);
 
         root.addView(createSectionLabel("固件方案"));
         LinearLayout model = AppUi.card(this);
@@ -432,6 +427,10 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         addOperation(lights, runningLightButton, 0);
         addOperation(lights, powerDiagnosticButton, 0);
         lightingSection.addView(lights);
+        displayCapButton = createOperationButton("修复仪表25显示漏洞\n点击读取");
+        displayCapButton.setEnabled(false);
+        displayCapButton.setOnClickListener(v -> showDisplayCap());
+        lightingSection.addView(displayCapButton);
         TextView hint = AppUi.text(this, "连接并认证后可调整灯光", 12, AppUi.MUTED);
         hint.setPadding(dp(2), dp(14), 0, 0);
         lightingSection.addView(hint);
@@ -486,7 +485,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         operationModelView = AppUi.text(this, "当前方案 · " + selectedFirmware, 12, AppUi.MUTED);
         operationModelView.setPadding(dp(2), dp(10), 0, dp(12));
         root.addView(operationModelView);
-        pBreathFirmwareButton = createOperationButton("灯效固件 v7\nP 档与行车灯 · 功率爆闪");
+        pBreathFirmwareButton = createOperationButton("灯效固件 v12\nP 档与行车灯 · 可调爆闪");
         pBreathFirmwareButton.setEnabled(false);
         pBreathFirmwareButton.setOnClickListener(v -> confirmPBreathFirmwareOta());
         LinearLayout featured = AppUi.card(this);
@@ -510,6 +509,11 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         disSpeedButton.setEnabled(false);
         disSpeedButton.setOnClickListener(v -> confirmDisSpeedOta());
         addOperation(advanced, disSpeedButton, 0);
+        tftPowerPanelV17Button = createOperationButton("电压·电流·功率 v17", R.drawable.ic_display_tile);
+        tftPowerPanelV17Button.setVisibility(View.GONE);
+        tftPowerPanelV17Button.setEnabled(false);
+        tftPowerPanelV17Button.setOnClickListener(v -> confirmMzMixPowerPanelV17TftOta());
+        addOperation(advanced, tftPowerPanelV17Button, 0);
         disProfileIToggleButton = createOperationButton("DIS · PROFILE I\n可控速度显示固件（默认不解锁）");
         disProfileIToggleButton.setVisibility(View.GONE);
         disProfileIToggleButton.setEnabled(false);
@@ -531,14 +535,6 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         thirdPartyNoticeView.setPadding(dp(16), 0, dp(16), dp(6));
         thirdPartyNoticeView.setVisibility(View.GONE);
         advanced.addView(thirdPartyNoticeView);
-        disUnlockVoltageButton = createOperationButton("显示解锁 · 时间电压");
-        disUnlockVoltageButton.setEnabled(false);
-        disUnlockVoltageButton.setOnClickListener(v -> confirmDisVoltageOta(false));
-        addOperation(advanced, disUnlockVoltageButton, 0);
-        disStockVoltageButton = createOperationButton("原厂基线 · 时间电压");
-        disStockVoltageButton.setEnabled(false);
-        disStockVoltageButton.setOnClickListener(v -> confirmDisVoltageOta(true));
-        addOperation(advanced, disStockVoltageButton, 0);
         addCollapsibleSection(root, "其他固件", advanced);
         LinearLayout custom = AppUi.card(this);
         custom.setPadding(dp(16), dp(16), dp(16), dp(16));
@@ -570,8 +566,11 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     private View buildStatusPanel() {
         LinearLayout panel = AppUi.column(this);
-        panel.setPadding(dp(24), dp(12), dp(24), dp(12));
+        panel.setPadding(dp(24), dp(10), dp(24), dp(12));
         panel.setBackgroundColor(AppUi.BG);
+        panel.addView(AppUi.divider(this));
+        View topSpace = AppUi.space(this, 8);
+        panel.addView(topSpace);
         LinearLayout status = row();
         statusDotView = AppUi.text(this, "●", 8, AppUi.MUTED);
         statusDotView.setPadding(0, 0, dp(9), 0);
@@ -667,6 +666,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
 
     private LinearLayout createBottomNavigation() {
+        LinearLayout shell = AppUi.column(this);
+        shell.setBackgroundColor(AppUi.BG);
+        shell.addView(AppUi.divider(this));
         LinearLayout nav = row();
         nav.setPadding(dp(16), dp(7), dp(16), dp(9));
         nav.setBackgroundColor(AppUi.BG);
@@ -677,7 +679,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         vehicleNav.setOnClickListener(v -> switchPage(0));
         firmwareNav.setOnClickListener(v -> switchPage(1));
         refreshNavigation();
-        return nav;
+        shell.addView(nav, new LinearLayout.LayoutParams(-1, -2));
+        return shell;
     }
 
     private LinearLayout navItem(String icon, String label) {
@@ -700,7 +703,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         LinearLayout[] items = {vehicleNav, firmwareNav};
         for (int i=0; i<items.length; i++) {
             boolean selected = i == currentPage;
-            items[i].setBackground(AppUi.shape(this, selected ? AppUi.SURFACE : Color.TRANSPARENT, Color.TRANSPARENT, 18));
+            items[i].setBackground(AppUi.shape(this,
+                    selected ? 0x26EE4B58 : Color.TRANSPARENT,
+                    selected ? 0x40EE4B58 : Color.TRANSPARENT, 18));
             ((TextView)items[i].getChildAt(1)).setTextColor(selected ? AppUi.ACCENT : AppUi.MUTED);
             ((UiIconView)items[i].getChildAt(0)).setColor(selected ? AppUi.ACCENT : AppUi.MUTED);
         }
@@ -744,7 +749,11 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     private TextView createSectionLabel(String title) {
         TextView label = AppUi.text(this, title, 14, AppUi.TEXT);
-        label.setTypeface(null, Typeface.BOLD);
+        label.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        android.graphics.drawable.GradientDrawable marker = AppUi.shape(this, AppUi.ACCENT, 0, 2);
+        marker.setBounds(0, 0, dp(3), dp(14));
+        label.setCompoundDrawables(marker, null, null, null);
+        label.setCompoundDrawablePadding(dp(10));
         label.setPadding(dp(2), dp(24), 0, dp(12));
         return label;
     }
@@ -787,7 +796,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     private void showFirmwarePopup() {
         if (otaInProgress || lightCommandInProgress) return;
-        String[] models = {FIRMWARE_MZMIX_V1, FIRMWARE_MZMIX_V2};
+        String[] models = {FIRMWARE_MZMIX_V1};
         int selected = java.util.Arrays.asList(models).indexOf(selectedFirmware);
         new AppDialog.Builder(this).setTitle("选择固件方案")
                 .setSingleChoiceItems(models, selected, (dialog, which) -> {
@@ -805,11 +814,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             View group = (View) pBreathFirmwareButton.getParent();
             group.setVisibility(FIRMWARE_MZMIX_V1.equals(selectedFirmware) ? View.VISIBLE : View.GONE);
         }
-        boolean voltageVariant = isMzMixProfile();
         boolean hasDis = hasDisFirmwareForSelection();
         boolean hasStockDis = hasDisStockFirmwareForSelection();
-        boolean v2 = FIRMWARE_MZMIX_V2.equals(selectedFirmware);
-        String profile = v2 ? "未测试固件" : "时间电压 V1";
         String operationProfile = operationProfileLabel();
         if (firmwareSelector != null) {
             firmwareSelector.setEnabled(!otaInProgress);
@@ -920,26 +926,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         if (tftStockButton != null) {
             tftStockButton.setEnabled(tftActionsEnabled);
         }
-        if (disUnlockVoltageButton != null) {
-            disUnlockVoltageButton.setVisibility(
-                    voltageVariant ? View.VISIBLE : View.GONE
-            );
-        }
-        if (disStockVoltageButton != null) {
-            disStockVoltageButton.setVisibility(
-                    voltageVariant ? View.VISIBLE : View.GONE
-            );
-        }
-        if (disUnlockVoltageButton != null) {
-            disUnlockVoltageButton.setText(
-                    "DIS · 显示解锁\nMZMIX2024 · " + profile
-            );
-        }
-        if (disStockVoltageButton != null) {
-            disStockVoltageButton.setText(
-                    "DIS · 原厂基线\nMZMIX2024 · " + profile
-            );
-        }
+        updateMzMixVoltageTftButtons(client.isAuthenticated());
         if (reportView != null) {
             reportView.append("\n\nFIRMWARE PROFILE: " + selectedFirmware);
         }
@@ -955,6 +942,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         if (powerDiagnosticButton != null) {
             powerDiagnosticButton.setEnabled(pBreathReady);
         }
+        if (displayCapButton != null) displayCapButton.setEnabled(pBreathReady);
         if (pBreathFirmwareButton != null) {
             pBreathFirmwareButton.setEnabled(pBreathReady && hasPBreathFirmwareAsset());
         }
@@ -1180,37 +1168,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         throw new IllegalStateException("不支持的固件型号：" + selectedFirmware);
     }
 
-    private String voltageAssetForSelection(boolean stock) {
-        if (FIRMWARE_MZMIX_V1.equals(selectedFirmware)) {
-            return stock
-                    ? DIS_STOCK_VOLTAGE_V1_ASSET
-                    : DIS_UNLOCK_VOLTAGE_V1_ASSET;
-        }
-        if (FIRMWARE_MZMIX_V2.equals(selectedFirmware)) {
-            return stock
-                    ? DIS_STOCK_VOLTAGE_V2_ASSET
-                    : DIS_UNLOCK_VOLTAGE_V2_ASSET;
-        }
-        throw new IllegalStateException("不支持的固件型号：" + selectedFirmware);
-    }
-
-    private String voltageSha256ForSelection(boolean stock) {
-        if (FIRMWARE_MZMIX_V1.equals(selectedFirmware)) {
-            return stock
-                    ? DIS_STOCK_VOLTAGE_V1_SHA256
-                    : DIS_UNLOCK_VOLTAGE_V1_SHA256;
-        }
-        if (FIRMWARE_MZMIX_V2.equals(selectedFirmware)) {
-            return stock
-                    ? DIS_STOCK_VOLTAGE_V2_SHA256
-                    : DIS_UNLOCK_VOLTAGE_V2_SHA256;
-        }
-        throw new IllegalStateException("不支持的固件型号：" + selectedFirmware);
-    }
-
     private boolean isMzMixProfile() {
-        return FIRMWARE_MZMIX_V1.equals(selectedFirmware)
-                || FIRMWARE_MZMIX_V2.equals(selectedFirmware);
+        return FIRMWARE_MZMIX_V1.equals(selectedFirmware);
     }
 
     private boolean isProfileAProfile() {
@@ -1343,7 +1302,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         if (!adapter.isEnabled()) {
-            status("请先开启系统蓝牙。");
+            showBluetoothEnablePrompt(unfiltered);
             return;
         }
         if (scanning) {
@@ -1373,6 +1332,28 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         handler.postDelayed(finishScanRunnable, 8000);
+    }
+
+    private void showBluetoothEnablePrompt(boolean unfiltered) {
+        status("请开启蓝牙后搜索附近车辆。");
+        new AppDialog.Builder(this)
+                .setTitle("蓝牙未开启")
+                .setMessage("开启蓝牙后才能扫描和连接车辆。现在开启蓝牙吗？")
+                .setPositiveButton("开启蓝牙", (dialog, which) -> {
+                    pendingBluetoothScanUnfiltered = unfiltered;
+                    try {
+                        startActivityForResult(
+                                new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),
+                                REQUEST_ENABLE_BLUETOOTH
+                        );
+                    } catch (SecurityException | android.content.ActivityNotFoundException error) {
+                        pendingBluetoothScanUnfiltered = false;
+                        status("无法打开系统蓝牙设置，请手动开启蓝牙后重试。");
+                    }
+                })
+                .setNegativeButton("取消", (dialog, which) ->
+                        status("蓝牙未开启，无法搜索车辆。"))
+                .show();
     }
 
     private void finishScan() {
@@ -1466,8 +1447,8 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         String code = serial.substring(0, 4).toUpperCase(Locale.US);
-        if ("0WDA".equals(code) && !FIRMWARE_MZMIX_V2.equals(selectedFirmware)) {
-            selectedFirmware = FIRMWARE_MZMIX_V2;
+        if ("0WDA".equals(code) && !FIRMWARE_MZMIX_V1.equals(selectedFirmware)) {
+            selectedFirmware = FIRMWARE_MZMIX_V1;
             updateFirmwareSelector();
         }
     }
@@ -1692,14 +1673,6 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 return "DIS 原厂 v601";
             case "896707acff852ba2c8902ad6c9b424690130e72b3b2f5094ea0f0b3939b99973":
                 return "DIS 速度解锁固件";
-            case "406b2d3bc67ca73159d2308975d3db827d80671427859fbf133c3147034d803a":
-                return "DIS 原厂 + 时间电压 V1";
-            case "aa3f4c55aab061a9b5f76fc685369572c4e5a19d352325501c93997c66763260":
-                return "DIS 显示解锁 + 时间电压 V1";
-            case "9374be930b5c176270a3c2e0001a9fbfe8b1ac5095c890a1db170822beaf23e5":
-                return "DIS 原厂 + 时间电压 V2";
-            case "eefcb3c7a4a13f295e041a79b0ff09ac0cc434e37a0f8db7102446c5ae1c74dc":
-                return "DIS 显示解锁 + 时间电压 V2";
             case "412b037f2ddc043316cfb90625535be7cca685c630ff4b65d0d29f38c536d28c":
                 return "PROFILE F v6.4.1 原厂";
             case "0e463517e5e06d547525681e459807b21bc81496dd5c38d7d322e5e330a82641":
@@ -1806,7 +1779,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                         "继续",
                         (dialog, which) -> showFinalFirmwareConfirmation(
                                 "DIS 仪表控制器",
-                                () -> executeDisOta(true, false)
+                                this::executeDisStockOta
                         )
                 )
                 .setNegativeButton("取消", null)
@@ -1882,7 +1855,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 + "写入期间保持车辆上电，不要锁车或断开蓝牙。"
                 : "目标：DIS 仪表控制器\n\n"
                 + "此固件只解除仪表速度显示上限，"
-                + "不包含时间电压、灯条或其他显示修改。\n\n"
+                + "不包含灯条或其他显示修改。\n\n"
                 + "写入期间保持车辆上电，不要锁车或断开蓝牙。";
         new AppDialog.Builder(this)
                 .setTitle(candidate
@@ -2077,56 +2050,24 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         }));
     }
 
-    private void confirmDisVoltageOta(boolean stock) {
-        if (!client.isAuthenticated()) {
-            status("请先完成车辆认证。");
-            return;
-        }
-        if (otaInProgress) {
-            status("已有固件操作正在执行。");
-            return;
-        }
-        String title = stock ? "确认恢复固件" : "确认写入固件";
-        String message = "目标：DIS 仪表控制器\n\n"
-                + "写入期间保持车辆上电，不要锁车或断开蓝牙。";
-        new AppDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton(
-                        "继续",
-                        (dialog, which) -> showFinalFirmwareConfirmation(
-                                "DIS 仪表控制器",
-                                () -> executeDisOta(stock, true)
-                        )
-                )
-                .setNegativeButton("取消", null)
-                .show();
-    }
-
-    private void executeDisOta(boolean stock, boolean voltage) {
+    private void executeDisStockOta() {
         otaInProgress = true;
         updateConnectionUi(true);
         String asset;
         String expectedSha256;
         try {
-            if (voltage) {
-                asset = voltageAssetForSelection(stock);
-                expectedSha256 = voltageSha256ForSelection(stock);
-            } else {
-                asset = stockAssetForSelection();
-                expectedSha256 = stockSha256ForSelection();
-            }
+            asset = stockAssetForSelection();
+            expectedSha256 = stockSha256ForSelection();
         } catch (IllegalStateException error) {
             otaInProgress = false;
             updateConnectionUi(client.isAuthenticated());
             status(error.getMessage());
             return;
         }
-        String kind = voltage ? "DIS 时间电压固件" : "DIS 原厂固件";
         loadAndStartDisOta(
                 asset,
                 expectedSha256,
-                kind,
+                "DIS 原厂固件",
                 disEncryptedSizeForSelection()
         );
     }
@@ -2233,10 +2174,10 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         new AppDialog.Builder(this)
-                .setTitle("写入灯效固件 v7")
+                .setTitle("写入灯效固件 v12")
                 .setMessage(
                         "MZMIX2024 / ACM32F403 / DIS v601\n\n"
-                                + "P 档、行车灯调色与功率爆闪。\n"
+                                + "P 档、行车灯与功率触发灯效，支持 1–10 Hz 爆闪。\n"
                                 + "请确认本车仪表型号一致。"
                 )
                 .setPositiveButton("写入 DIS", (dialog, which) -> loadAndStartDisOta(
@@ -2247,6 +2188,83 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 ))
                 .setNegativeButton("取消", null)
                 .show();
+    }
+
+    private void showDisplayCap() {
+        if (!FIRMWARE_MZMIX_V1.equals(selectedFirmware) || !client.isAuthenticated()
+                || otaInProgress || lightCommandInProgress || client.isOtaInProgress()) {
+            status("请先完成车辆认证并等待当前操作结束。");
+            return;
+        }
+        final long epoch = ++displayCapEpoch;
+        displayCapCommandInProgress = true;
+        lightCommandInProgress = true;
+        updateConnectionUi(true);
+        displayCapButton.setText("修复仪表25显示漏洞\n正在读取…");
+        client.readDisplayCap().whenComplete((enabled, error) -> runOnUiThread(() -> {
+            if (epoch != displayCapEpoch || isFinishing() || isDestroyed()) return;
+            displayCapCommandInProgress = false;
+            lightCommandInProgress = false;
+            updateConnectionUi(client.isAuthenticated());
+            if (error != null || !client.isAuthenticated()) {
+                lastDisplayCap = null;
+                renderDisplayCap();
+                if (client.isAuthenticated()) status("未收到仪表显示修复回执，请使用配套灯效固件。");
+                return;
+            }
+            lastDisplayCap = enabled;
+            renderDisplayCap();
+            if (!displayCapScreenActive || !FIRMWARE_MZMIX_V1.equals(selectedFirmware)) return;
+            displayCapDialog = new AppDialog.Builder(this)
+                    .setTitle("修复仪表25显示漏洞")
+                    .setMessage("开启取消25显示上限；重启后关闭。")
+                    .setSingleChoiceItems(new String[]{"关闭 · 最高25 km/h", "开启 · 无显示上限"}, enabled ? 1 : 0,
+                            (dialog, which) -> {
+                                displayCapDialog = null;
+                                if ((which == 1) != enabled) applyDisplayCap(which == 1);
+                            })
+                    .setNegativeButton("取消", null)
+                    .create();
+            final AppDialog opened = displayCapDialog;
+            opened.setOnDismissListener(dialog -> {
+                if (displayCapDialog == opened) displayCapDialog = null;
+            });
+            opened.show();
+        }));
+    }
+
+    private void applyDisplayCap(boolean enabled) {
+        if (!client.isAuthenticated() || otaInProgress || lightCommandInProgress
+                || client.isOtaInProgress() || !FIRMWARE_MZMIX_V1.equals(selectedFirmware)) return;
+        final long epoch = ++displayCapEpoch;
+        displayCapCommandInProgress = true;
+        lightCommandInProgress = true;
+        updateConnectionUi(true);
+        displayCapButton.setText("修复仪表25显示漏洞\n正在设置…");
+        client.setDisplayCap(enabled).whenComplete((actual, error) -> runOnUiThread(() -> {
+            if (epoch != displayCapEpoch || isFinishing() || isDestroyed()) return;
+            displayCapCommandInProgress = false;
+            lightCommandInProgress = false;
+            lastDisplayCap = error == null && client.isAuthenticated() ? actual : null;
+            renderDisplayCap();
+            updateConnectionUi(client.isAuthenticated());
+            if (error == null && client.isAuthenticated()) {
+                status(actual ? "修复已开启 · 无显示上限" : "修复已关闭 · 最高25 km/h");
+            } else if (client.isAuthenticated()) {
+                status("未确认写入结果，点击重新读取。");
+            }
+        }));
+    }
+
+    private void renderDisplayCap() {
+        if (displayCapButton != null) displayCapButton.setText("修复仪表25显示漏洞\n"
+                + (lastDisplayCap == null ? "点击读取" : lastDisplayCap ? "已开启 · 无显示上限" : "已关闭 · 最高25 km/h"));
+    }
+
+    private void closeDisplayCapDialog() {
+        AppDialog opened = displayCapDialog;
+        displayCapDialog = null;
+        if (opened != null) opened.dismiss();
     }
 
     private void showLightingPicker(int zone) {
@@ -2349,7 +2367,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             if (isFinishing() || isDestroyed() || openEpoch != powerPeakOpenEpoch) return;
             updateConnectionUi(client.isAuthenticated());
             if (error != null) {
-                status("未读取到 F5 功率峰值回执，请确认已写入配套 v7 固件。");
+                status("未读取到 F5 功率峰值回执，请确认已写入配套 v12 固件。");
                 return;
             }
             if (!client.isAuthenticated()) return;
@@ -2426,7 +2444,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 String message = cause.getMessage() == null
                         ? cause.getClass().getSimpleName() : cause.getMessage();
                 if (cause instanceof java.util.concurrent.TimeoutException) {
-                    message = "未收到兼容固件回执；请确认已写入本页配套灯效 / 功率峰值 v7 固件。";
+                    message = "未收到兼容固件回执；请确认已写入本页配套灯效 / 功率峰值 v12 固件。";
                 }
                 status(name + "操作失败：" + message);
                 reportView.append("\n[DIS Lighting] 失败：" + message);
@@ -2546,12 +2564,74 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         );
     }
 
+    private void updateMzMixVoltageTftButtons(boolean connected) {
+        boolean visible = FIRMWARE_MZMIX_V1.equals(selectedFirmware);
+        boolean enabled = visible && connected && client.isAuthenticated()
+                && !pairingInProgress && !otaInProgress && !lightCommandInProgress
+                && !client.isOtaInProgress();
+        if (tftPowerPanelV17Button != null) {
+            tftPowerPanelV17Button.setVisibility(visible ? View.VISIBLE : View.GONE);
+            tftPowerPanelV17Button.setEnabled(enabled);
+        }
+    }
+
+    private boolean mzMixTftReady(long connectionEpoch) {
+        if (!FIRMWARE_MZMIX_V1.equals(selectedFirmware)) {
+            status("该 TFT 固件仅适用于 MZMIX2024。");
+            return false;
+        }
+        if (connectionEpoch != tftMzMixConnectionEpoch || !client.isAuthenticated() || pairingInProgress) {
+            status("请重新连接认证后选择固件。");
+            return false;
+        }
+        if (otaInProgress || lightCommandInProgress || client.isOtaInProgress()) {
+            status("请等待当前操作完成。");
+            return false;
+        }
+        return !isFinishing() && !isDestroyed();
+    }
+
+    private void confirmMzMixPowerPanelV17TftOta() {
+        final long connectionEpoch = tftMzMixConnectionEpoch;
+        if (!mzMixTftReady(connectionEpoch)) return;
+        new AppDialog.Builder(this)
+                .setTitle("MZMIX2024 TFT 电压·电流·功率 v17")
+                .setMessage("TFT v341 POWER 面板，显示电压、电流和功率。\n\n"
+                        + "仅写入 TFT，不修改 DIS。固件已通过模拟显示和通信测试，实车通信与电流精度尚未验证。")
+                .setPositiveButton("WIFI", (dialog, which) -> showFinalFirmwareConfirmation(
+                        "MZMIX2024 TFT 电压·电流·功率 v17（Wi-Fi）",
+                        () -> executeMzMixPowerPanelV17TftOta(true, connectionEpoch)))
+                .setNeutralButton("蓝牙", (dialog, which) -> showFinalFirmwareConfirmation(
+                        "MZMIX2024 TFT 电压·电流·功率 v17（蓝牙）",
+                        () -> executeMzMixPowerPanelV17TftOta(false, connectionEpoch)))
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void executeMzMixPowerPanelV17TftOta(boolean preferWifi, long connectionEpoch) {
+        if (!mzMixTftReady(connectionEpoch)) return;
+        executeTftOta(MzMixPowerPanelFirmware.ASSET, MzMixPowerPanelFirmware.SHA256,
+                "MZMIX2024 TFT 电压·电流·功率 v17",
+                MzMixPowerPanelFirmware.SIZE, preferWifi, connectionEpoch);
+    }
+
     private void executeTftOta(
             String asset,
             String expectedSha256,
             String kind,
             int expectedSize,
             boolean preferWifi
+    ) {
+        executeTftOta(asset, expectedSha256, kind, expectedSize, preferWifi, null);
+    }
+
+    private void executeTftOta(
+            String asset,
+            String expectedSha256,
+            String kind,
+            int expectedSize,
+            boolean preferWifi,
+            Long mzMixConnectionEpoch
     ) {
         otaInProgress = true;
         updateConnectionUi(true);
@@ -2570,6 +2650,15 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                     throw new SecurityException("内置 TFT 固件 SHA-256 不匹配");
                 }
                 runOnUiThread(() -> {
+                    if (mzMixConnectionEpoch != null && (isFinishing() || isDestroyed()
+                            || !FIRMWARE_MZMIX_V1.equals(selectedFirmware)
+                            || mzMixConnectionEpoch != tftMzMixConnectionEpoch
+                            || !client.isAuthenticated())) {
+                        otaInProgress = false;
+                        updateConnectionUi(client.isAuthenticated());
+                        status("连接或车型已改变，请重新选择固件。");
+                        return;
+                    }
                     if (preferWifi) {
                         startTftWifiOta(firmware, kind);
                     } else {
@@ -2827,6 +2916,13 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     @Override
     public void onDisconnected(String reason) {
         runOnUiThread(() -> {
+            tftMzMixConnectionEpoch++;
+            displayCapEpoch++;
+            if (displayCapCommandInProgress) lightCommandInProgress = false;
+            displayCapCommandInProgress = false;
+            lastDisplayCap = null;
+            renderDisplayCap();
+            closeDisplayCapDialog();
             if (powerDiagnosticDialog != null) powerDiagnosticDialog.connectionStopped(reason);
             if (powerPeakDialog != null) powerPeakDialog.connectionStopped(reason);
             if (!wifiOtaInProgress) {
@@ -2884,6 +2980,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         pBreathColorButton.setEnabled(pBreathReady);
         runningLightButton.setEnabled(pBreathReady);
         powerDiagnosticButton.setEnabled(pBreathReady);
+        displayCapButton.setEnabled(pBreathReady);
         pBreathFirmwareButton.setEnabled(
                 pBreathReady && hasPBreathFirmwareAsset()
         );
@@ -2928,12 +3025,6 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                             && !lightCommandInProgress
             );
         }
-        disUnlockVoltageButton.setEnabled(
-                connected && client.isAuthenticated() && !otaInProgress && !lightCommandInProgress
-        );
-        disStockVoltageButton.setEnabled(
-                connected && client.isAuthenticated() && !otaInProgress && !lightCommandInProgress
-        );
         tftStockButton.setEnabled(
                 connected
                         && client.isAuthenticated()
@@ -2941,6 +3032,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                         && !otaInProgress
                         && !lightCommandInProgress
         );
+        updateMzMixVoltageTftButtons(connected);
         selectDisFirmwareButton.setEnabled(
                 !otaInProgress && !lightCommandInProgress
         );
@@ -2976,8 +3068,6 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             if (tftProfileIEggButton != null) {
                 tftProfileIEggButton.setEnabled(false);
             }
-            disUnlockVoltageButton.setEnabled(false);
-            disStockVoltageButton.setEnabled(false);
             tftStockButton.setEnabled(false);
             selectDisFirmwareButton.setEnabled(!otaInProgress);
             writeSelectedDisButton.setEnabled(false);
@@ -3138,6 +3228,16 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_ENABLE_BLUETOOTH) {
+            boolean unfiltered = pendingBluetoothScanUnfiltered;
+            pendingBluetoothScanUnfiltered = false;
+            if (resultCode == RESULT_OK && adapter != null && adapter.isEnabled()) {
+                startScan(unfiltered);
+            } else {
+                status("蓝牙仍未开启，无法搜索车辆。");
+            }
+            return;
+        }
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -3209,7 +3309,15 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        displayCapScreenActive = true;
+    }
+
+    @Override
     protected void onPause() {
+        displayCapScreenActive = false;
+        closeDisplayCapDialog();
         closePowerDiagnostic();
         closePowerPeak();
         super.onPause();
@@ -3217,6 +3325,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
 
     @Override
     protected void onDestroy() {
+        tftMzMixConnectionEpoch++;
+        displayCapEpoch++;
+        closeDisplayCapDialog();
         closePowerDiagnostic();
         closePowerPeak();
         handler.removeCallbacksAndMessages(null);
