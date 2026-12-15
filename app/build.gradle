@@ -16,7 +16,7 @@ android {
         applicationId "com.yeh.mzmix2024"
         minSdk 26
         targetSdk 34
-        versionCode 24
+        versionCode 25
         versionName "v6.8.10"
     }
 

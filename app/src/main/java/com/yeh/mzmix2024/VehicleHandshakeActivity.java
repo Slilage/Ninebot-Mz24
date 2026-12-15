@@ -296,14 +296,9 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         LinearLayout header = row();
         header.setPadding(dp(24), dp(14), dp(24), dp(16));
         LinearLayout heading = AppUi.column(this);
-        TextView eyebrow = AppUi.text(this, getString(R.string.brand_name), 15, AppUi.MUTED);
-        eyebrow.setTypeface(AppUi.font(eyebrow.getContext(), 700));
-        eyebrow.setSingleLine(true);
-        eyebrow.setLetterSpacing(.06f);
-        heading.addView(eyebrow);
         pageTitle = AppUi.text(this, "MzMix 2024", 32, AppUi.TEXT);
         pageTitle.setTypeface(AppUi.font(pageTitle.getContext(), 700));
-        pageTitle.setPadding(0, dp(6), 0, 0);
+        pageTitle.setPadding(0, 0, 0, 0);
         heading.addView(pageTitle);
         header.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
         TextView version = AppUi.text(this, BuildConfig.VERSION_NAME, 12, AppUi.MUTED);
