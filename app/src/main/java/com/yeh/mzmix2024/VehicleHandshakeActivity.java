@@ -485,7 +485,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         operationModelView = AppUi.text(this, "当前方案 · " + selectedFirmware, 12, AppUi.MUTED);
         operationModelView.setPadding(dp(2), dp(10), 0, dp(12));
         root.addView(operationModelView);
-        pBreathFirmwareButton = createOperationButton("灯效固件 v12\nP 档与行车灯 · 可调爆闪");
+        pBreathFirmwareButton = createOperationButton("灯效固件 v13\nP 档与行车灯 · 可调爆闪");
         pBreathFirmwareButton.setEnabled(false);
         pBreathFirmwareButton.setOnClickListener(v -> confirmPBreathFirmwareOta());
         LinearLayout featured = AppUi.card(this);
@@ -657,7 +657,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
         if (connectionPillView == null) return;
         connectionPillView.setText(authenticated ? "已认证" : connected ? "连接中" : "未连接");
         connectionPillView.setTextColor(authenticated ? AppUi.ACCENT : AppUi.MUTED);
-        connectionPillView.setBackground(AppUi.shape(this, authenticated ? 0xFF0B2E29 : AppUi.SURFACE_ALT, Color.TRANSPARENT, 18));
+        connectionPillView.setBackground(AppUi.shape(this, authenticated ? 0xFFE0F2EE : AppUi.SURFACE_ALT, Color.TRANSPARENT, 18));
     }
 
     private View pageView(int page) {
@@ -2174,7 +2174,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             return;
         }
         new AppDialog.Builder(this)
-                .setTitle("写入灯效固件 v12")
+                .setTitle("写入灯效固件 v13")
                 .setMessage(
                         "MZMIX2024 / ACM32F403 / DIS v601\n\n"
                                 + "P 档、行车灯与功率触发灯效，支持 1–10 Hz 爆闪。\n"
@@ -2367,7 +2367,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
             if (isFinishing() || isDestroyed() || openEpoch != powerPeakOpenEpoch) return;
             updateConnectionUi(client.isAuthenticated());
             if (error != null) {
-                status("未读取到 F5 功率峰值回执，请确认已写入配套 v12 固件。");
+                status("未读取到 F5 功率峰值回执，请确认已写入配套 v13 固件。");
                 return;
             }
             if (!client.isAuthenticated()) return;
@@ -2444,7 +2444,7 @@ public final class VehicleHandshakeActivity extends Activity implements VehicleB
                 String message = cause.getMessage() == null
                         ? cause.getClass().getSimpleName() : cause.getMessage();
                 if (cause instanceof java.util.concurrent.TimeoutException) {
-                    message = "未收到兼容固件回执；请确认已写入本页配套灯效 / 功率峰值 v12 固件。";
+                    message = "未收到兼容固件回执；请确认已写入本页配套灯效 / 功率峰值 v13 固件。";
                 }
                 status(name + "操作失败：" + message);
                 reportView.append("\n[DIS Lighting] 失败：" + message);
