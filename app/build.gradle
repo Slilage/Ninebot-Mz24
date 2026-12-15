@@ -16,8 +16,8 @@ android {
         applicationId "com.yeh.mzmix2024"
         minSdk 26
         targetSdk 34
-        versionCode 22
-        versionName "v6.8.8"
+        versionCode 23
+        versionName "v6.8.9"
     }
 
     signingConfigs {
