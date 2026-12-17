@@ -1,0 +1,36 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build unsigned IPA
+        working-directory: ios
+        run: ./build-macos.sh
+
+      - name: Verify IPA contents
+        working-directory: ios
+        run: |
+          unzip -l SetOTA-iOS.ipa
+          test -f Payload/SetOTA.app/Info.plist
+          test -f Payload/SetOTA.app/AppIcon1024.png
+          test -f Payload/SetOTA.app/misans_regular.ttf
+          test "$(ls Payload/SetOTA.app/*.bin | wc -l)" -eq 8
+          file Payload/SetOTA.app/SetOTA
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SetOTA-iOS
+          path: ios/SetOTA-iOS.ipa
+          if-no-files-found: error

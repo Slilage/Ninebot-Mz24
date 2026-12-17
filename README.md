@@ -233,6 +233,21 @@ app/src/main/java/com/reawork/tftpatcher/
 并连带使仪表本地 BLE 服务不可用。该实验固件不属于源代码发行内容，也不要通过
 GitHub Releases 分发。
 
+## 双版本说明
+
+本项目提供 Android 和 iOS 双版本：
+
+- `v6.8.10.apk` 为 Android 版
+- `SetOTA-iOS.ipa` 为 iOS 版，未签名，需自行签名安装，iOS 15 起
+
+iOS 版源码在 `ios/` 目录，仅适配 Mzmix2024。macOS 上运行
+`ios/build-macos.sh` 可构建未签名 IPA，Linux 上运行 `ios/build.sh`
+也可以；GitHub Actions 工作流 `Build iOS` 会在 `ios/` 变更时自动
+构建并上传 artifact。签名时 Wi-Fi 热点功能需要 Hotspot
+Configuration entitlement。
+
+本项目未经实机测试，使用中出了问题作者不负责，后果由使用者自行承担。
+
 ## 许可证
 
 应用源代码使用 [MIT License](LICENSE)。AndroidX/Material 组件及 Ninebot

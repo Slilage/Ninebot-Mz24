@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64-ios ]
+install-name: '/usr/lib/libSystem.B.dylib'
+current-version: 1
+compatibility-version: 1
+exports:
+  - targets: [ arm64-ios ]
+    symbols: [ '__Block_object_assign', '__Block_object_dispose', '__NSConcreteStackBlock', '__Block_copy', '__Block_release', '__NSConcreteGlobalBlock', '___stack_chk_fail', '___stack_chk_guard', '_arc4random_buf', '_memcpy', '_memset', '_memcmp', '_strlen', '_usleep', '_floor', '_socket', '_connect', '_send', '_recv', '_close', '_setsockopt', '_inet_addr', '_pthread_create', '_pthread_detach' ]
+...
