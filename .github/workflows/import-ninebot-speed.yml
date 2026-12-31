@@ -1,0 +1,49 @@
+name: import-ninebot-speed
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Extract source into ninebot-speed
+        run: |
+          set -euo pipefail
+          curl -fL -o /tmp/src.zip "https://github.com/Slilage/Ninebot-Mz24/releases/download/v1.0/ninebot-speed-code15-src.zip"
+          rm -rf /tmp/src ninebot-speed
+          mkdir -p /tmp/src ninebot-speed
+          python3 - <<'PY'
+          import zipfile, pathlib
+          dest=pathlib.Path('/tmp/src').resolve()
+          with zipfile.ZipFile('/tmp/src.zip') as z:
+              for m in z.infolist():
+                  p=(dest/m.filename).resolve()
+                  assert str(p).startswith(str(dest)), m.filename
+              z.extractall(dest)
+          PY
+          shopt -s dotglob nullglob
+          entries=(/tmp/src/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            cp -a "${entries[0]}/." ninebot-speed/
+          else
+            cp -a /tmp/src/. ninebot-speed/
+          fi
+          rm -rf ninebot-speed/.git
+          find ninebot-speed -type f | head -50
+          test "$(find ninebot-speed -type f | wc -l)" -gt 0
+      - name: Commit and move v1.0 tag
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/import-ninebot-speed.yml
+          git add ninebot-speed
+          git commit -m "Add ninebot-speed v1.0 source"
+          git push origin main
+          git tag -f v1.0
+          git push -f origin v1.0
